@@ -30,3 +30,7 @@ if not OPENWEATHER_API_KEY:
 
 if not AQICN_API_TOKEN:
     raise ValueError("AQICN API token is missing!")
+
+HOPSWORKS_API_KEY = os.getenv("HOPSWORKS_API_KEY")
+HOPSWORKS_PROJECT_NAME = os.getenv("HOPSWORKS_PROJECT_NAME")
+HOPSWORKS_HOST = os.getenv("HOPSWORKS_HOST")
