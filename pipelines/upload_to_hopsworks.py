@@ -116,5 +116,38 @@ def retry_training_features_upload():
     print(f"Records: {len(training_df)}")
 
 
+def verify_training_features():
+    """Verify existing engineered features in Hopsworks."""
+
+    print("Connecting to Hopsworks...")
+    feature_store = get_feature_store()
+
+    print("Retrieving existing weather_features Feature Group...")
+
+    feature_group = feature_store.get_feature_group(
+        name="weather_features",
+        version=1
+    )
+
+    print("Reading materialized features from Hopsworks...")
+
+    stored_df = feature_group.select(
+    ["city", "timestamp"]
+     ).read()   
+      
+    print("\n--- Feature Store Verification ---")
+    print(f"Records stored: {len(stored_df)}")
+    print(f"Number of features: {len(stored_df.columns)}")
+    print(f"Columns: {list(stored_df.columns)}")
+    print(f"Duplicate city/timestamp keys: "
+          f"{stored_df.duplicated(['city', 'timestamp']).sum()}")
+    print(f"Missing values: {stored_df.isnull().sum().sum()}")
+
+    print("\nFirst five stored records:")
+    print(stored_df.head())
+
+    return stored_df
+
 if __name__ == "__main__":
-    retry_training_features_upload()
+    verify_training_features()
+
