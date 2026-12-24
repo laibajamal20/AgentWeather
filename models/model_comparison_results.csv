@@ -1,0 +1,34 @@
+Model,Target,MAE,RMSE,R2,Evaluation Split
+Naive Baseline,target_aqi,8.04054054054054,10.773152315400113,0.0317771232896015,Validation
+Ridge,target_aqi,14.889437650504806,17.02893683591925,-1.4191612014562902,Validation
+Random Forest,target_aqi,18.68089527027027,22.65376831795051,-3.2812505904485434,Validation
+LSTM,target_aqi,13.181,15.5295,-1.0119,Validation
+Naive Baseline,target_humidity_percent,10.18581081081081,14.32147791709116,0.5930603905927823,Validation
+Ridge,target_humidity_percent,11.469149898811615,14.188954602606314,0.6005567497137869,Validation
+Random Forest,target_humidity_percent,11.05616554054054,14.283755198982494,0.5952013220242469,Validation
+LSTM,target_humidity_percent,11.6504,14.2217,0.5987,Validation
+Naive Baseline,target_precipitation_mm,0.0074324324324324,0.0889123467545728,0.0170299727520438,Validation
+Ridge,target_precipitation_mm,0.0252733442611988,0.0856995838157878,0.086783909716007,Validation
+Random Forest,target_precipitation_mm,0.0118108108108108,0.0875954016595157,0.0459332822434155,Validation
+LSTM,target_precipitation_mm,0.0137,0.0898,-0.0032,Validation
+Naive Baseline,target_precipitation_probability_percent,1.1385135135135136,5.757779695944177,0.5341531947652041,Validation
+Ridge,target_precipitation_probability_percent,6.348465888175905,8.824763789849742,-0.0943070894632229,Validation
+Random Forest,target_precipitation_probability_percent,1.524070945945946,5.886436690289278,0.5131020022773929,Validation
+LSTM,target_precipitation_probability_percent,2.4193,8.3544,0.0192,Validation
+Naive Baseline,target_temperature_c,0.9662162162162162,1.2051690472429302,0.889985426840402,Validation
+Ridge,target_temperature_c,1.5411864818479908,1.8918918274121408,0.7288891601521836,Validation
+Random Forest,target_temperature_c,1.2416959459459471,1.6089200014127336,0.8039245675948224,Validation
+SARIMAX,target_temperature_c,2.7020263101759623,3.231333350227385,0.2091068648363583,Validation
+LSTM,target_temperature_c,1.7075,2.0279,0.6885,Validation
+Naive Baseline,target_uv_index,0.016554054054054,0.0402693633128414,0.9995917442427672,Validation
+Ridge,target_uv_index,0.1252199603101995,0.156566059448242,0.993828680462702,Validation
+Random Forest,target_uv_index,0.074227195945946,0.1444373088605516,0.9947477962216732,Validation
+LSTM,target_uv_index,0.8122,1.1392,0.6733,Validation
+Naive Baseline,target_wind_direction_degrees,37.82432432432432,80.4948378401927,-0.5853526503847588,Validation
+Ridge,target_wind_direction_degrees,45.67134312618386,70.94228958955786,-0.2314030499387909,Validation
+Random Forest,target_wind_direction_degrees,61.6497804054054,89.4081479377133,-0.9558881738741838,Validation
+LSTM,target_wind_direction_degrees,58.1581,75.7413,-0.4036,Validation
+Naive Baseline,target_wind_speed_mps,0.5244594594594595,0.7221472298787981,0.0888890588706893,Validation
+Ridge,target_wind_speed_mps,0.4561636460765716,0.6129551133273237,0.343587100129281,Validation
+Random Forest,target_wind_speed_mps,0.5257145270270274,0.7034109729560668,0.1355536590447659,Validation
+LSTM,target_wind_speed_mps,0.6127,0.7968,-0.1093,Validation

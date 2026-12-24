@@ -1,0 +1,9 @@
+Target,Model,MAE,RMSE,R2,Evaluation Split
+target_aqi,Naive Baseline,8.04054054054054,10.773152315400113,0.0317771232896015,Validation
+target_humidity_percent,Naive Baseline,10.18581081081081,14.32147791709116,0.5930603905927823,Validation
+target_precipitation_mm,Naive Baseline,0.0074324324324324,0.0889123467545728,0.0170299727520438,Validation
+target_precipitation_probability_percent,Naive Baseline,1.1385135135135136,5.757779695944177,0.5341531947652041,Validation
+target_temperature_c,Naive Baseline,0.9662162162162162,1.2051690472429302,0.889985426840402,Validation
+target_uv_index,Naive Baseline,0.016554054054054,0.0402693633128414,0.9995917442427672,Validation
+target_wind_direction_degrees,Naive Baseline,37.82432432432432,80.4948378401927,-0.5853526503847588,Validation
+target_wind_speed_mps,Ridge,0.4561636460765716,0.6129551133273237,0.343587100129281,Validation
