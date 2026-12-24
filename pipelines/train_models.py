@@ -177,42 +177,64 @@ def train_classical_models(train_df, val_df, target_columns):
     return results
 
 
-def train_sarimax(train_df, val_df):
+
+def train_sarimax(train_df, val_df, target_columns):
     import numpy as np
     from statsmodels.tsa.statespace.sarimax import SARIMAX
-    from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-
-    target = "target_temperature_c"
-
-    print("\nTraining seasonal SARIMAX for temperature...")
-
-    model = SARIMAX(
-        train_df[target].astype(float),
-        order=(1, 1, 1),
-        seasonal_order=(1, 0, 1, 24),
-        enforce_stationarity=False,
-        enforce_invertibility=False
+    from sklearn.metrics import (
+        mean_absolute_error,
+        mean_squared_error,
+        r2_score
     )
 
-    fitted_model = model.fit(disp=False)
+    results = {}
 
-    # Forecast through the 24-hour gap and validation period.
-    forecast_steps = 24 + len(val_df)
-    forecast = fitted_model.forecast(steps=forecast_steps)
+    print("\nTraining SARIMAX for all forecasting targets...")
 
-    # Keep only predictions corresponding to validation timestamps.
-    predictions = np.asarray(forecast)[24:]
+    for target in target_columns:
+        print(f"\nTraining SARIMAX: {target}")
 
-    actual = val_df[target].to_numpy()
+        try:
+            model = SARIMAX(
+                train_df[target].astype(float),
+                order=(1, 1, 1),
+                seasonal_order=(1, 0, 1, 24),
+                enforce_stationarity=False,
+                enforce_invertibility=False
+            )
 
-    results = {
-        "MAE": mean_absolute_error(actual, predictions),
-        "RMSE": np.sqrt(mean_squared_error(actual, predictions)),
-        "R2": r2_score(actual, predictions)
-    }
+            fitted_model = model.fit(disp=False)
+
+            forecast_steps = 24 + len(val_df)
+            forecast = fitted_model.forecast(
+                steps=forecast_steps
+            )
+
+            predictions = np.asarray(forecast)[24:]
+            actual = val_df[target].to_numpy(dtype=float)
+
+            results[target] = {
+                "MAE": mean_absolute_error(actual, predictions),
+                "RMSE": np.sqrt(
+                    mean_squared_error(actual, predictions)
+                ),
+                "R2": (
+                    r2_score(actual, predictions)
+                    if len(np.unique(actual)) > 1
+                    else float("nan")
+                )
+            }
+
+            print(
+                f"MAE: {results[target]['MAE']:.4f}, "
+                f"RMSE: {results[target]['RMSE']:.4f}, "
+                f"R2: {results[target]['R2']:.4f}"
+            )
+
+        except Exception as error:
+            print(f"SARIMAX failed for {target}: {error}")
 
     return results
-
 
 
 def save_model_comparison(model_results, baseline_results, sarimax_results):
@@ -242,13 +264,14 @@ def save_model_comparison(model_results, baseline_results, sarimax_results):
                 "Evaluation Split": "Validation"
             })
 
-    # SARIMAX: temperature only
-    records.append({
-        "Model": "SARIMAX",
-        "Target": "target_temperature_c",
-        **sarimax_results,
-        "Evaluation Split": "Validation"
-    })
+    # SARIMAX results for all targets
+    for target, scores in sarimax_results.items():
+        records.append({
+            "Model": "SARIMAX",
+            "Target": target,
+            **scores,
+            "Evaluation Split": "Validation"
+        })
 
     # Previously evaluated LSTM
     lstm_path = output_dir / "lstm_evaluation_results.csv"
@@ -280,7 +303,6 @@ def save_model_comparison(model_results, baseline_results, sarimax_results):
 
     print("\nSaved to models/model_comparison_results.csv")
 
-
 if __name__ == "__main__":
     df = load_training_data()
     df = inspect_training_data(df)
@@ -301,9 +323,8 @@ if __name__ == "__main__":
     print("\n--- Training SARIMAX ---")
 
     sarimax_results = train_sarimax(
-        train_df, val_df
-    )
-
+    train_df, val_df, target_columns
+)
     save_model_comparison(
         model_results,
         baseline_results,
