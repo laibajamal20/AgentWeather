@@ -214,6 +214,73 @@ def train_sarimax(train_df, val_df):
     return results
 
 
+
+def save_model_comparison(model_results, baseline_results, sarimax_results):
+    from pathlib import Path
+
+    output_dir = Path("models")
+    output_dir.mkdir(exist_ok=True)
+
+    records = []
+
+    # Baseline results
+    for target, scores in baseline_results.items():
+        records.append({
+            "Model": "Naive Baseline",
+            "Target": target,
+            **scores,
+            "Evaluation Split": "Validation"
+        })
+
+    # Ridge and Random Forest
+    for model_name, targets in model_results.items():
+        for target, scores in targets.items():
+            records.append({
+                "Model": model_name,
+                "Target": target,
+                **scores,
+                "Evaluation Split": "Validation"
+            })
+
+    # SARIMAX: temperature only
+    records.append({
+        "Model": "SARIMAX",
+        "Target": "target_temperature_c",
+        **sarimax_results,
+        "Evaluation Split": "Validation"
+    })
+
+    # Previously evaluated LSTM
+    lstm_path = output_dir / "lstm_evaluation_results.csv"
+
+    if lstm_path.exists():
+        lstm_df = pd.read_csv(lstm_path)
+
+        for _, row in lstm_df.iterrows():
+            target = str(row["Metric"]).strip()
+
+            records.append({
+                "Model": "LSTM",
+                "Target": "target_" + target,
+                "MAE": row["LSTM MAE"],
+                "RMSE": row["LSTM RMSE"],
+                "R2": row["LSTM R2"],
+                "Evaluation Split": "Previously saved LSTM evaluation"
+            })
+
+    comparison_df = pd.DataFrame(records)
+
+    comparison_df.to_csv(
+        output_dir / "model_comparison_results.csv",
+        index=False
+    )
+
+    print("\n--- Consolidated Model Comparison ---")
+    print(comparison_df.to_string(index=False))
+
+    print("\nSaved to models/model_comparison_results.csv")
+
+
 if __name__ == "__main__":
     df = load_training_data()
     df = inspect_training_data(df)
@@ -221,27 +288,24 @@ if __name__ == "__main__":
 
     train_df, val_df, test_df = split_data(df)
 
-    baseline_results = evaluate_naive_baseline(val_df, target_columns)
+    baseline_results = evaluate_naive_baseline(
+        val_df, target_columns
+    )
 
-    print("\n--- Naive Baseline Results (Validation) ---")
-    for target, scores in baseline_results.items():
-        print(f"\n{target}:")
-        for metric, value in scores.items():
-            print(f"  {metric}: {value:.4f}")
+    print("\n--- Training Classical Models ---")
 
     model_results = train_classical_models(
-    train_df, val_df, target_columns
-)
+        train_df, val_df, target_columns
+    )
 
-    for model_name, targets in model_results.items():
-      print(f"\n--- {model_name} Results ---")
+    print("\n--- Training SARIMAX ---")
 
-      for target, scores in targets.items():
-        print(f"\n{target}:")
-        for metric, value in scores.items():
-            print(f"  {metric}: {value:.4f}")
-    sarimax_results = train_sarimax(train_df, val_df)
+    sarimax_results = train_sarimax(
+        train_df, val_df
+    )
 
-    print("\n--- SARIMAX Results ---")
-    for metric, value in sarimax_results.items():
-       print(f"{metric}: {value:.4f}")
+    save_model_comparison(
+        model_results,
+        baseline_results,
+        sarimax_results
+    )
