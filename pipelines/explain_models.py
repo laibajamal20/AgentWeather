@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 from sklearn.impute import SimpleImputer
 from sklearn.ensemble import RandomForestRegressor
+from lime.lime_tabular import LimeTabularExplainer
 
 from pipelines.train_models import (
     load_training_data,
@@ -17,8 +18,11 @@ from pipelines.train_models import (
 
 def explain_models():
 
-    output_dir = Path("reports/shap")
-    output_dir.mkdir(parents=True, exist_ok=True)
+    shap_dir = Path("reports/shap")
+    lime_dir = Path("reports/lime")
+
+    shap_dir.mkdir(parents=True, exist_ok=True)
+    lime_dir.mkdir(parents=True, exist_ok=True)
 
     df = load_training_data()
     df, target_columns = prepare_training_data(df)
@@ -31,13 +35,18 @@ def explain_models():
         and not col.startswith("target_")
     ]
 
-    X_train = train_df[feature_columns]
-    X_val = val_df[feature_columns]
-
     imputer = SimpleImputer(strategy="median")
 
-    X_train = imputer.fit_transform(X_train)
-    X_val = imputer.transform(X_val)
+    X_train = imputer.fit_transform(train_df[feature_columns])
+    X_val = imputer.transform(val_df[feature_columns])
+
+    lime_explainer = LimeTabularExplainer(
+        training_data=X_train,
+        feature_names=feature_columns,
+        mode="regression",
+        discretize_continuous=True,
+        random_state=42
+    )
 
     all_results = []
 
@@ -53,13 +62,11 @@ def explain_models():
 
         model.fit(X_train, train_df[target])
 
-        explainer = shap.TreeExplainer(model)
-
-        # Explain a sample of validation records
+        # SHAP explanation
+        shap_explainer = shap.TreeExplainer(model)
         sample = X_val[:100]
 
-        shap_values = explainer.shap_values(sample)
-
+        shap_values = shap_explainer.shap_values(sample)
         importance = np.abs(shap_values).mean(axis=0)
 
         results = pd.DataFrame({
@@ -73,13 +80,12 @@ def explain_models():
         results.insert(0, "Target", target)
 
         results.to_csv(
-            output_dir / f"{target}_importance.csv",
+            shap_dir / f"{target}_importance.csv",
             index=False
         )
 
         all_results.append(results)
 
-        # Generate feature importance plot
         plt.figure(figsize=(10, 7))
 
         shap.summary_plot(
@@ -92,28 +98,53 @@ def explain_models():
         )
 
         plt.title(f"SHAP Feature Importance: {target}")
-
         plt.tight_layout()
 
         plt.savefig(
-            output_dir / f"{target}_shap.png",
+            shap_dir / f"{target}_shap.png",
             dpi=300,
             bbox_inches="tight"
         )
 
         plt.close()
 
-        print("Saved SHAP results.")
+        # LIME explanation
+        lime_index = min(0, len(X_val) - 1)
+
+        explanation = lime_explainer.explain_instance(
+            X_val[lime_index],
+            model.predict,
+            num_features=15
+        )
+
+        explanation.save_to_file(
+            str(lime_dir / f"{target}_lime.html")
+        )
+
+        lime_results = pd.DataFrame(
+            explanation.as_list(),
+            columns=["Feature", "LIME Contribution"]
+        )
+
+        lime_results.insert(0, "Target", target)
+
+        lime_results.to_csv(
+            lime_dir / f"{target}_lime.csv",
+            index=False
+        )
+
+        print(f"SHAP and LIME saved for {target}.")
 
     combined = pd.concat(all_results, ignore_index=True)
 
     combined.to_csv(
-        output_dir / "all_targets_shap_importance.csv",
+        shap_dir / "all_targets_shap_importance.csv",
         index=False
     )
 
-    print("\nAll SHAP explanations completed!")
-    print(f"Results saved in: {output_dir}")
+    print("\nAll SHAP and LIME explanations completed!")
+    print("SHAP results:", shap_dir)
+    print("LIME results:", lime_dir)
 
 
 if __name__ == "__main__":

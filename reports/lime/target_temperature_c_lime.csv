@@ -1,0 +1,16 @@
+Target,Feature,LIME Contribution
+target_temperature_c,temperature_c > 30.20,4.931883156392608
+target_temperature_c,month_cos > 0.50,0.9855750781855055
+target_temperature_c,uv_index_rolling_3h > 3.46,0.17463595296637688
+target_temperature_c,temperature_c_rolling_3h > 30.18,0.1527051116431506
+target_temperature_c,wind_speed_mps_rolling_24h <= 2.28,0.10722106608866003
+target_temperature_c,uv_index > 3.52,0.10688012307668884
+target_temperature_c,precipitation_mm_change <= 0.00,0.10472523100060496
+target_temperature_c,pm25_rolling_24h > 31.43,0.1021566016785278
+target_temperature_c,wind_direction_cos <= -0.50,0.09722214147609874
+target_temperature_c,cloudiness_percent_rolling_24h <= 2.33,-0.09012194747676859
+target_temperature_c,wind_direction_cos_rolling_3h <= -0.49,0.08782261168046801
+target_temperature_c,wind_direction_sin_change <= -0.03,0.08477248466990724
+target_temperature_c,pm10_rolling_3h <= 36.60,-0.07885897300453368
+target_temperature_c,wind_direction_sin > -0.68,-0.07147633969835733
+target_temperature_c,wind_direction_cos_rolling_24h > 0.17,0.06625098185751085

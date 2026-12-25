@@ -1,0 +1,16 @@
+Target,Feature,LIME Contribution
+target_precipitation_mm,precipitation_probability_percent_change <= 0.00,-0.04519068517297502
+target_precipitation_mm,precipitation_mm_rolling_3h <= 0.00,-0.006508972643997663
+target_precipitation_mm,wind_speed_mps_rolling_3h <= 2.13,-0.005355790877492704
+target_precipitation_mm,precipitation_mm_rolling_24h <= 0.00,-0.0050423658422995435
+target_precipitation_mm,month_cos > 0.50,-0.00411439620834311
+target_precipitation_mm,uv_index_rolling_3h > 3.46,0.003829293293583163
+target_precipitation_mm,aqi_rolling_24h > 92.46,-0.003711523589892228
+target_precipitation_mm,wind_speed_mps <= 2.10,-0.002936065714553322
+target_precipitation_mm,humidity_percent_rolling_24h <= 68.42,-0.002469451218575768
+target_precipitation_mm,precipitation_mm_change <= 0.00,-0.002373137146300697
+target_precipitation_mm,pm25_rolling_24h > 31.43,-0.0022733020753960527
+target_precipitation_mm,uv_index_change > 0.15,0.0019446951389902553
+target_precipitation_mm,precipitation_probability_percent <= 0.00,-0.0018552621107267176
+target_precipitation_mm,1.00 < humidity_percent_change <= 2.00,-0.0018169116904178573
+target_precipitation_mm,hour_sin > 0.71,0.0017616608997410806

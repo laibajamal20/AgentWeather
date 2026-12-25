@@ -1,0 +1,16 @@
+Target,Feature,LIME Contribution
+target_wind_speed_mps,wind_speed_mps <= 2.10,-0.864578136077622
+target_wind_speed_mps,uv_index_rolling_24h <= 1.56,-0.27853572996236525
+target_wind_speed_mps,day_sin <= -0.78,-0.14339384410563494
+target_wind_speed_mps,28.65 < temperature_c_rolling_24h <= 29.40,-0.1336284062363017
+target_wind_speed_mps,wind_speed_mps_rolling_3h <= 2.13,-0.1111564430674076
+target_wind_speed_mps,-0.22 < day_cos <= 0.62,-0.0712169851265677
+target_wind_speed_mps,uv_index_rolling_3h > 3.46,0.06472494897747898
+target_wind_speed_mps,precipitation_mm_change <= 0.00,0.05852778016048128
+target_wind_speed_mps,uv_index_change > 0.15,-0.056166745376936764
+target_wind_speed_mps,uv_index > 3.52,0.04714398472030541
+target_wind_speed_mps,aqi_change <= 0.00,-0.03883480008182544
+target_wind_speed_mps,aqi_rolling_24h > 92.46,-0.03845375993222072
+target_wind_speed_mps,pm25_rolling_24h > 31.43,-0.03760694231351762
+target_wind_speed_mps,aqi_rolling_3h > 93.00,-0.03509790453312452
+target_wind_speed_mps,month_cos > 0.50,0.030593423273625086

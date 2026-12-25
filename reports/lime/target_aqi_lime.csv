@@ -1,0 +1,16 @@
+Target,Feature,LIME Contribution
+target_aqi,pm25_rolling_24h > 31.43,22.423407577328543
+target_aqi,humidity_percent_rolling_24h <= 68.42,8.36665926064867
+target_aqi,month_cos > 0.50,-7.043816870925413
+target_aqi,wind_direction_cos_rolling_24h > 0.17,6.887588216022046
+target_aqi,cloudiness_percent_rolling_24h <= 2.33,-4.174267445056672
+target_aqi,wind_speed_mps_rolling_24h <= 2.28,3.388421867295465
+target_aqi,uv_index_rolling_24h <= 1.56,2.4163566685582665
+target_aqi,28.65 < temperature_c_rolling_24h <= 29.40,1.2941358825277345
+target_aqi,18.85 < pm25 <= 24.30,-0.9715412458688875
+target_aqi,-0.22 < day_cos <= 0.62,0.8630316897820814
+target_aqi,precipitation_mm_rolling_24h <= 0.00,0.8190316309208748
+target_aqi,temperature_c_rolling_3h > 30.18,-0.6463166711321595
+target_aqi,pm10_rolling_3h <= 36.60,-0.5879668315687347
+target_aqi,precipitation_probability_percent_change <= 0.00,0.5737291301405216
+target_aqi,wind_direction_degrees <= 234.00,0.4818601018922329
