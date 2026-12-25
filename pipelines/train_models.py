@@ -273,24 +273,32 @@ def save_model_comparison(model_results, baseline_results, sarimax_results):
             "Evaluation Split": "Validation"
         })
 
-    # Previously evaluated LSTM
-    lstm_path = output_dir / "lstm_evaluation_results.csv"
+    # Corrected LSTM validation results
+lstm_path = Path("reports/lstm_validation_results.csv")
 
-    if lstm_path.exists():
-        lstm_df = pd.read_csv(lstm_path)
+if lstm_path.exists():
+    lstm_df = pd.read_csv(lstm_path)
 
-        for _, row in lstm_df.iterrows():
-            target = str(row["Metric"]).strip()
+    target_mapping = {
+        "AQI": "target_aqi",
+        "Temperature": "target_temperature_c",
+        "Precipitation": "target_precipitation_mm",
+        "Precipitation Probability": "target_precipitation_probability_percent",
+        "Humidity": "target_humidity_percent",
+        "UV": "target_uv_index",
+        "Wind Speed": "target_wind_speed_mps",
+        "Wind Direction": "target_wind_direction_degrees"
+    }
 
-            records.append({
-                "Model": "LSTM",
-                "Target": "target_" + target,
-                "MAE": row["LSTM MAE"],
-                "RMSE": row["LSTM RMSE"],
-                "R2": row["LSTM R2"],
-                "Evaluation Split": "Previously saved LSTM evaluation"
-            })
-
+    for _, row in lstm_df.iterrows():
+        records.append({
+            "Model": "LSTM",
+            "Target": target_mapping[row["Metric"]],
+            "MAE": row["MAE"],
+            "RMSE": row["RMSE"],
+            "R2": row["R2"],
+            "Evaluation Split": "Validation (24th forecast hour)"
+        })
     comparison_df = pd.DataFrame(records)
 
     comparison_df.to_csv(

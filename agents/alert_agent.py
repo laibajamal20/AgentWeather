@@ -24,12 +24,7 @@ class AlertAgent:
                     f"Hour {hour}: High temperature ({row['temperature_c']:.1f}°C)."
                 )
 
-            # Precipitation probability
             probability = row["precipitation_probability_percent"]
-
-            # Handle model outputs represented as fractions (0–1)
-            if probability <= 1:
-                probability *= 100
 
             if probability >= 60:
                 alerts.append(
