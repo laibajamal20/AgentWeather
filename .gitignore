@@ -27,3 +27,10 @@ Thumbs.db
 
 # Generated datasets
 data/
+
+# Temporary model downloads
+models/registry_download/
+models/champion_models/
+
+# Packaged backup
+agentweather_lstm_package.zip

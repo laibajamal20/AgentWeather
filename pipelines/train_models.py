@@ -3,6 +3,7 @@ import pandas as pd
 
 from config.hopsworks_client import get_feature_store
 
+from pathlib import Path
 
 # Hopsworks Feature Group configuration
 FEATURE_GROUP_NAME = "weather_features"
@@ -122,6 +123,7 @@ def evaluate_naive_baseline(df, target_columns):
     return results
 
 
+
 def train_classical_models(train_df, val_df, target_columns):
     import numpy as np
     from sklearn.pipeline import make_pipeline
@@ -129,13 +131,17 @@ def train_classical_models(train_df, val_df, target_columns):
     from sklearn.preprocessing import StandardScaler
     from sklearn.linear_model import Ridge
     from sklearn.ensemble import RandomForestRegressor
-    from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+    from sklearn.metrics import (
+        mean_absolute_error,
+        mean_squared_error,
+        r2_score
+    )
 
     feature_columns = [
-      col for col in train_df.columns
-      if col not in ["city", "timestamp"]
-      and not col.startswith("target_")
-   ]
+        col for col in train_df.columns
+        if col not in ["city", "timestamp"]
+        and not col.startswith("target_")
+    ]
 
     X_train = train_df[feature_columns]
     X_val = val_df[feature_columns]
@@ -163,19 +169,29 @@ def train_classical_models(train_df, val_df, target_columns):
 
         for target in target_columns:
             y_train = train_df[target]
-            y_val = val_df[target]
+            actual = val_df[target].to_numpy(dtype=float)
 
             model.fit(X_train, y_train)
             predictions = model.predict(X_val)
 
+            if "wind_direction" in target:
+                errors = (predictions - actual + 180) % 360 - 180
+
+                mae = np.mean(np.abs(errors))
+                rmse = np.sqrt(np.mean(errors ** 2))
+                r2 = float("nan")
+            else:
+                mae = mean_absolute_error(actual, predictions)
+                rmse = np.sqrt(mean_squared_error(actual, predictions))
+                r2 = r2_score(actual, predictions)
+
             results[model_name][target] = {
-                "MAE": mean_absolute_error(y_val, predictions),
-                "RMSE": np.sqrt(mean_squared_error(y_val, predictions)),
-                "R2": r2_score(y_val, predictions)
+                "MAE": mae,
+                "RMSE": rmse,
+                "R2": r2
             }
 
     return results
-
 
 
 def train_sarimax(train_df, val_df, target_columns):
@@ -206,30 +222,50 @@ def train_sarimax(train_df, val_df, target_columns):
             fitted_model = model.fit(disp=False)
 
             forecast_steps = 24 + len(val_df)
-            forecast = fitted_model.forecast(
-                steps=forecast_steps
-            )
+            forecast = fitted_model.forecast(steps=forecast_steps)
 
             predictions = np.asarray(forecast)[24:]
             actual = val_df[target].to_numpy(dtype=float)
 
-            results[target] = {
-                "MAE": mean_absolute_error(actual, predictions),
-                "RMSE": np.sqrt(
-                    mean_squared_error(actual, predictions)
-                ),
-                "R2": (
+            # Use circular error for wind direction
+            if "wind_direction" in target:
+                errors = (predictions - actual + 180) % 360 - 180
+                mae = np.mean(np.abs(errors))
+                rmse = np.sqrt(np.mean(errors ** 2))
+                r2 = float("nan")
+            else:
+                mae = mean_absolute_error(actual, predictions)
+                rmse = np.sqrt(mean_squared_error(actual, predictions))
+                r2 = (
                     r2_score(actual, predictions)
                     if len(np.unique(actual)) > 1
                     else float("nan")
                 )
+
+            results[target] = {
+                "MAE": mae,
+                "RMSE": rmse,
+                "R2": r2
             }
 
             print(
-                f"MAE: {results[target]['MAE']:.4f}, "
-                f"RMSE: {results[target]['RMSE']:.4f}, "
-                f"R2: {results[target]['R2']:.4f}"
+                f"MAE: {mae:.4f}, "
+                f"RMSE: {rmse:.4f}, "
+                f"R2: {r2:.4f}"
             )
+
+            # Investigate identical SARIMAX and baseline scores
+            if "precipitation_probability" in target:
+                baseline = val_df[
+                    target.replace("target_", "")
+                ].to_numpy(dtype=float)
+
+                print(
+                    "SARIMAX predictions equal baseline:",
+                    np.allclose(predictions, baseline)
+                )
+                print("SARIMAX first 5:", np.round(predictions[:5], 3))
+                print("Baseline first 5:", np.round(baseline[:5], 3))
 
         except Exception as error:
             print(f"SARIMAX failed for {target}: {error}")
@@ -245,7 +281,6 @@ def save_model_comparison(model_results, baseline_results, sarimax_results):
 
     records = []
 
-    # Baseline results
     for target, scores in baseline_results.items():
         records.append({
             "Model": "Naive Baseline",
@@ -254,7 +289,6 @@ def save_model_comparison(model_results, baseline_results, sarimax_results):
             "Evaluation Split": "Validation"
         })
 
-    # Ridge and Random Forest
     for model_name, targets in model_results.items():
         for target, scores in targets.items():
             records.append({
@@ -264,7 +298,6 @@ def save_model_comparison(model_results, baseline_results, sarimax_results):
                 "Evaluation Split": "Validation"
             })
 
-    # SARIMAX results for all targets
     for target, scores in sarimax_results.items():
         records.append({
             "Model": "SARIMAX",
@@ -273,32 +306,6 @@ def save_model_comparison(model_results, baseline_results, sarimax_results):
             "Evaluation Split": "Validation"
         })
 
-    # Corrected LSTM validation results
-lstm_path = Path("reports/lstm_validation_results.csv")
-
-if lstm_path.exists():
-    lstm_df = pd.read_csv(lstm_path)
-
-    target_mapping = {
-        "AQI": "target_aqi",
-        "Temperature": "target_temperature_c",
-        "Precipitation": "target_precipitation_mm",
-        "Precipitation Probability": "target_precipitation_probability_percent",
-        "Humidity": "target_humidity_percent",
-        "UV": "target_uv_index",
-        "Wind Speed": "target_wind_speed_mps",
-        "Wind Direction": "target_wind_direction_degrees"
-    }
-
-    for _, row in lstm_df.iterrows():
-        records.append({
-            "Model": "LSTM",
-            "Target": target_mapping[row["Metric"]],
-            "MAE": row["MAE"],
-            "RMSE": row["RMSE"],
-            "R2": row["R2"],
-            "Evaluation Split": "Validation (24th forecast hour)"
-        })
     comparison_df = pd.DataFrame(records)
 
     comparison_df.to_csv(
@@ -308,7 +315,6 @@ if lstm_path.exists():
 
     print("\n--- Consolidated Model Comparison ---")
     print(comparison_df.to_string(index=False))
-
     print("\nSaved to models/model_comparison_results.csv")
 
 if __name__ == "__main__":

@@ -1,0 +1,104 @@
+[
+    {
+        "metric": "humidity_percent",
+        "selected_model": "Ridge",
+        "registry_name": "agentweather_ridge_humidity",
+        "registry_version": 1,
+        "validation_metrics": {
+            "validation_mae": 11.890874971709811,
+            "validation_rmse": 14.59393026375385,
+            "validation_r2": 0.5874560029857849
+        },
+        "artifact": "models\\champion_artifacts\\humidity_percent.joblib",
+        "selection_metric": "validation_rmse"
+    },
+    {
+        "metric": "precipitation_probability_percent",
+        "selected_model": "Random Forest",
+        "registry_name": "agentweather_random_forest_precipitation_probability",
+        "registry_version": 1,
+        "validation_metrics": {
+            "validation_mae": 1.1087728937728936,
+            "validation_rmse": 5.085028525966212,
+            "validation_r2": 0.0215861768347911
+        },
+        "artifact": "models\\champion_artifacts\\precipitation_probability_percent.joblib",
+        "selection_metric": "validation_rmse"
+    },
+    {
+        "metric": "precipitation_mm",
+        "selected_model": "LSTM",
+        "registry_name": "agentweather_multihorizon_lstm",
+        "registry_version": 1,
+        "validation_metrics": {
+            "MAE": 0.0015392072964459,
+            "RMSE": 0.0069611117901614,
+            "R2": 0.3336794376373291
+        },
+        "selection_metric": "validation_rmse"
+    },
+    {
+        "metric": "wind_speed_mps",
+        "selected_model": "LSTM",
+        "registry_name": "agentweather_multihorizon_lstm",
+        "registry_version": 1,
+        "validation_metrics": {
+            "MAE": 0.4194295704364776,
+            "RMSE": 0.5571169237591796,
+            "R2": 0.4418615698814392
+        },
+        "selection_metric": "validation_rmse"
+    },
+    {
+        "metric": "aqi",
+        "selected_model": "Naive Baseline",
+        "registry_name": null,
+        "registry_version": null,
+        "validation_metrics": {
+            "MAE": 7.992673992673993,
+            "RMSE": 10.854347047006089,
+            "R2": 0.0872615576518284
+        },
+        "selection_metric": "validation_rmse",
+        "implementation": "24-hour persistence baseline"
+    },
+    {
+        "metric": "temperature_c",
+        "selected_model": "Naive Baseline",
+        "registry_name": null,
+        "registry_version": null,
+        "validation_metrics": {
+            "MAE": 0.9688644688644688,
+            "RMSE": 1.213915047929526,
+            "R2": 0.8948293284461055
+        },
+        "selection_metric": "validation_rmse",
+        "implementation": "24-hour persistence baseline"
+    },
+    {
+        "metric": "uv_index",
+        "selected_model": "Naive Baseline",
+        "registry_name": null,
+        "registry_version": null,
+        "validation_metrics": {
+            "MAE": 0.0155677655677655,
+            "RMSE": 0.0386351393510362,
+            "R2": 0.999626795485335
+        },
+        "selection_metric": "validation_rmse",
+        "implementation": "24-hour persistence baseline"
+    },
+    {
+        "metric": "wind_direction_degrees",
+        "selected_model": "Naive Baseline",
+        "registry_name": null,
+        "registry_version": null,
+        "validation_metrics": {
+            "MAE": 21.465201465201464,
+            "RMSE": 29.04915626749733,
+            "R2": null
+        },
+        "selection_metric": "validation_rmse",
+        "implementation": "24-hour persistence baseline"
+    }
+]
